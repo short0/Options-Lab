@@ -1,25 +1,79 @@
 import { useLocation } from "wouter";
-import { ArrowRight, TrendingUp, TrendingDown, Shield, DollarSign, ChevronRight } from "lucide-react";
+import {
+  ArrowRight, TrendingUp, TrendingDown, Shield, DollarSign,
+  ChevronRight, Activity, Waves, GitMerge, Triangle
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Navbar } from "@/components/navbar";
-import { PRESETS } from "@/lib/presets";
+import { BASIC_PRESETS, ADVANCED_PRESETS } from "@/lib/presets";
+import type { StrategyType } from "@/lib/options-math";
 
-const STRATEGY_ICONS = {
+const STRATEGY_ICONS: Record<StrategyType, typeof TrendingUp> = {
   long_call: TrendingUp,
   long_put: TrendingDown,
   covered_call: DollarSign,
   protective_put: Shield,
+  bull_call_spread: Activity,
+  bear_put_spread: Activity,
+  long_straddle: Waves,
+  long_strangle: Waves,
+  iron_condor: GitMerge,
+  butterfly_spread: Triangle,
   custom: TrendingUp,
 };
 
 const HOW_IT_WORKS = [
-  { step: "1", title: "Choose a strategy", body: "Pick from preset strategies or build your own from scratch." },
-  { step: "2", title: "Adjust your inputs", body: "Set the stock price, strike, premium, and expiry to match your scenario." },
-  { step: "3", title: "See the payoff", body: "Instantly visualize profit and loss across every possible price at expiry." },
-  { step: "4", title: "Review the outcome", body: "Read the plain-English summary — break-even, max profit, and max loss." },
+  { step: "1", title: "Choose a strategy", body: "Pick from 10 preset strategies — basic or advanced — or tune any input yourself." },
+  { step: "2", title: "Adjust your inputs", body: "Type numbers directly or use sliders to set strike, premium, expiry, and more." },
+  { step: "3", title: "See the payoff", body: "Instantly visualize profit and loss across every possible SPY price at expiry." },
+  { step: "4", title: "Review the outcome", body: "Read the plain-English summary — break-even, max profit, max loss, and beginner notes." },
 ];
+
+function PresetCard({ preset, onLaunch }: { preset: (typeof BASIC_PRESETS)[number]; onLaunch: (id: string) => void }) {
+  const Icon = STRATEGY_ICONS[preset.strategy];
+  return (
+    <Card
+      className="cursor-pointer group hover:border-primary/40 hover:shadow-md transition-all duration-150"
+      onClick={() => onLaunch(preset.id)}
+      data-testid={`card-preset-${preset.id}`}
+      tabIndex={0}
+      role="button"
+      onKeyDown={(e) => e.key === "Enter" && onLaunch(preset.id)}
+    >
+      <CardHeader className="pb-2">
+        <div className="flex items-center justify-between mb-1">
+          <Badge variant="outline" className="text-xs font-mono">{preset.ticker}</Badge>
+          <Icon className="h-4 w-4 text-primary" />
+        </div>
+        <CardTitle className="text-base">{preset.name}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <CardDescription className="text-xs leading-relaxed mb-3">
+          {preset.description}
+        </CardDescription>
+        <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-xs text-muted-foreground mb-3">
+          <span>SPY</span>
+          <span className="text-foreground font-medium font-mono">${preset.inputs.stockPrice}</span>
+          <span>Strike</span>
+          <span className="text-foreground font-medium font-mono">${preset.inputs.strike}</span>
+          {preset.inputs.strike2 && (
+            <>
+              <span>Strike 2</span>
+              <span className="text-foreground font-medium font-mono">${preset.inputs.strike2}</span>
+            </>
+          )}
+          <span>Expiry</span>
+          <span className="text-foreground font-medium font-mono">{preset.inputs.expiry}d</span>
+        </div>
+        <span className="inline-flex items-center gap-1 text-xs font-medium text-primary group-hover:gap-2 transition-all">
+          Launch preset <ChevronRight className="h-3 w-3" />
+        </span>
+      </CardContent>
+    </Card>
+  );
+}
 
 export default function Home() {
   const [, setLocation] = useLocation();
@@ -44,71 +98,40 @@ export default function Home() {
             <span className="text-primary">before you trade</span>
           </h1>
           <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto mb-8">
-            Options Lab is an interactive sandbox where you can explore strategies, visualize payoff curves, and learn how calls and puts work — all with mocked data, no real risk.
+            Options Lab is an interactive sandbox for learning strategies on SPY — visualize payoff curves, simulate scenarios, and build intuition with no real risk.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Button
-              size="lg"
-              onClick={() => setLocation("/lab")}
-              data-testid="button-open-lab"
-              className="gap-2"
-            >
+            <Button size="lg" onClick={() => setLocation("/lab")} data-testid="button-open-lab" className="gap-2">
               Open the Lab
               <ArrowRight className="h-4 w-4" />
             </Button>
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={() => handlePreset("long_call")}
-              data-testid="button-quick-start"
-            >
+            <Button variant="outline" size="lg" onClick={() => handlePreset("long_call")} data-testid="button-quick-start">
               Quick start with Long Call
             </Button>
           </div>
         </section>
 
-        {/* Presets */}
-        <section className="mx-auto max-w-5xl px-4 sm:px-6 pb-16">
+        {/* Basic presets */}
+        <section className="mx-auto max-w-5xl px-4 sm:px-6 pb-8">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-4">
-            Start with a preset
+            Basic strategies
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {PRESETS.map((preset) => {
-              const Icon = STRATEGY_ICONS[preset.strategy];
-              return (
-                <Card
-                  key={preset.id}
-                  className="cursor-pointer group hover:border-primary/40 hover:shadow-md transition-all duration-150"
-                  onClick={() => handlePreset(preset.id)}
-                  data-testid={`card-preset-${preset.id}`}
-                  tabIndex={0}
-                  role="button"
-                  onKeyDown={(e) => e.key === "Enter" && handlePreset(preset.id)}
-                >
-                  <CardHeader className="pb-2">
-                    <div className="flex items-center justify-between mb-1">
-                      <Badge variant="outline" className="text-xs font-mono">{preset.ticker}</Badge>
-                      <Icon className="h-4 w-4 text-primary" />
-                    </div>
-                    <CardTitle className="text-base">{preset.name}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <CardDescription className="text-xs leading-relaxed mb-3">
-                      {preset.description}
-                    </CardDescription>
-                    <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-xs text-muted-foreground mb-3">
-                      <span>Stock</span><span className="text-foreground font-medium font-mono">${preset.inputs.stockPrice}</span>
-                      <span>Strike</span><span className="text-foreground font-medium font-mono">${preset.inputs.strike}</span>
-                      <span>Premium</span><span className="text-foreground font-medium font-mono">${preset.inputs.premium}</span>
-                      <span>Expiry</span><span className="text-foreground font-medium font-mono">{preset.inputs.expiry}d</span>
-                    </div>
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-primary group-hover:gap-2 transition-all">
-                      Launch preset <ChevronRight className="h-3 w-3" />
-                    </span>
-                  </CardContent>
-                </Card>
-              );
-            })}
+            {BASIC_PRESETS.map((preset) => (
+              <PresetCard key={preset.id} preset={preset} onLaunch={handlePreset} />
+            ))}
+          </div>
+        </section>
+
+        {/* Advanced presets */}
+        <section className="mx-auto max-w-5xl px-4 sm:px-6 pb-16">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-4">
+            Advanced strategies
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {ADVANCED_PRESETS.map((preset) => (
+              <PresetCard key={preset.id} preset={preset} onLaunch={handlePreset} />
+            ))}
           </div>
         </section>
 
@@ -132,19 +155,19 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Concepts glossary */}
+        {/* Key concepts */}
         <section className="mx-auto max-w-4xl px-4 sm:px-6 py-14">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-6">
             Key concepts
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
-              { term: "Call option", def: "The right to buy a stock at a fixed price (the strike) before a specific date. You profit when the stock rises." },
-              { term: "Put option", def: "The right to sell a stock at a fixed price before a specific date. You profit when the stock falls." },
-              { term: "Strike price", def: "The agreed price at which you can buy or sell the stock when exercising the option." },
-              { term: "Premium", def: "The cost of the option contract — what you pay upfront. This is your maximum loss on a long option." },
-              { term: "Break-even", def: "The stock price at expiry where you neither profit nor lose. Every cent above (for calls) is pure gain." },
-              { term: "Expiry", def: "The date the option contract expires. After this date, the option is worthless if not exercised." },
+              { term: "Call option", def: "The right to buy SPY at a fixed strike price before expiry. You profit when the market rises." },
+              { term: "Put option", def: "The right to sell SPY at a fixed strike price before expiry. You profit when the market falls." },
+              { term: "Strike price", def: "The agreed price at which you can buy or sell SPY when exercising the option." },
+              { term: "Premium", def: "The cost of the option contract — what you pay upfront. Your maximum loss on a long option." },
+              { term: "Break-even", def: "The SPY price at expiry where you neither profit nor lose. Multi-leg strategies often have two." },
+              { term: "Spread", def: "Buying one option and selling another to reduce cost and define both max profit and max loss." },
             ].map((item) => (
               <div key={item.term} className="flex gap-3 rounded-lg border border-border p-3">
                 <div>

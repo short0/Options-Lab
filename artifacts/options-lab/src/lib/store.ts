@@ -119,12 +119,20 @@ function reducer(state: AppState, action: Action): AppState {
 }
 
 const STORAGE_KEY = "options-lab-state";
+const STORAGE_VERSION = "v2";
+const VERSION_KEY = "options-lab-version";
 
 export function useLabStore() {
   const [state, dispatch] = useReducer(reducer, initialState);
 
   useEffect(() => {
     try {
+      const version = localStorage.getItem(VERSION_KEY);
+      if (version !== STORAGE_VERSION) {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.setItem(VERSION_KEY, STORAGE_VERSION);
+        return;
+      }
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved) as LabState;
