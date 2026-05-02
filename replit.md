@@ -25,3 +25,23 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+
+## Artifacts
+
+### Options Lab (`artifacts/options-lab`)
+- **Type**: react-vite, served at `/`
+- **Purpose**: Options trading learning sandbox with payoff charts and strategy presets
+- **Pages**: `/` (Home), `/lab` (Lab workspace)
+- **Key files**:
+  - `src/lib/options-math.ts` — payoff calculation logic for all 4 strategies
+  - `src/lib/presets.ts` — preset data (Long Call, Long Put, Covered Call, Protective Put)
+  - `src/lib/store.ts` — useReducer-based state with full undo/redo + localStorage persistence
+  - `src/components/payoff-chart.tsx` — Recharts payoff visualization
+  - `src/components/navbar.tsx` — navigation with theme toggle and undo/redo
+  - `src/pages/home.tsx` — landing page with hero, preset cards, how-it-works
+  - `src/pages/lab.tsx` — 3-panel lab: controls, chart, trade summary
+- **Features**: Theme toggle (light/dark), undo/redo (Ctrl+Z), localStorage persistence, strategy comparison mode, scenario quick-actions, "Explain this setup" learning panel, simulated/live mode toggle
+
+### API Server (`artifacts/api-server`)
+- **Type**: Express API served at `/api`
+- **Purpose**: Backend stub (not used by Options Lab — all data is client-side)

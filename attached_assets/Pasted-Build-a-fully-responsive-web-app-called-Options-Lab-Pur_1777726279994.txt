@@ -1,0 +1,94 @@
+Build a fully responsive web app called Options Lab.
+
+Purpose:
+This app is both a learning tool and a practical sandbox for options trading. It should help users understand basic options strategies visually, including payoff, break-even, max profit, max loss, and simple trade outcomes.
+
+Design:
+Use a minimalist UI with a clean, modern, calm feel.
+Light mode is the default.
+Include a theme toggle for light and dark mode.
+Use spacious layout, subtle borders, soft shadows, clear typography, and a neutral color palette.
+Avoid clutter, bright gradients, and decorative noise.
+
+Core behavior:
+The default experience should use mocked outputs so users can understand the product instantly.
+Optional live LLM mode can be included as a secondary advanced mode, but the app must work fully without it.
+
+The app should clearly show:
+1. the selected options strategy,
+2. the trade inputs,
+3. the payoff visualization,
+4. the trade summary,
+5. the learning explanation.
+
+Main screens:
+1. Home screen
+- Short hero section explaining options trading in simple language.
+- Preset cards users can launch instantly.
+- A short “How it works” section showing: choose strategy -> adjust inputs -> see payoff -> review trade outcome.
+- Clear CTA to start with a preset or open a blank lab.
+
+2. Lab screen
+- Left panel: preset selector, strategy selector, mode toggle (mocked vs optional live), and trade inputs.
+- Center panel: payoff chart, break-even view, and scenario analysis.
+- Right panel: trade summary, risk/reward explanation, and beginner-friendly notes.
+- Desktop uses a clean 3-panel layout.
+- Tablet compresses neatly.
+- Mobile stacks sections vertically with sticky top actions.
+
+Required features:
+- Fully responsive
+- Minimalist UI
+- Theme toggle, with light mode as default
+- Undo button
+- Redo button
+- Reset to home screen button
+- No authentication
+- Use localStorage for persistence
+- Mocked output as the default experience
+- Optional live LLM as a secondary advanced mode
+- Presets available immediately on first load
+- Smooth but minimal interactions
+
+Preset demos:
+Include at least 4 clickable presets:
+1. Long Call
+2. Long Put
+3. Covered Call
+4. Protective Put
+
+For each preset:
+- Preload a clear market scenario
+- Preload trade inputs like stock price, strike, premium, and expiry
+- Preload mocked payoff outcomes
+- Preload a simple risk/reward summary
+- Include 3 to 5 quick actions or example scenarios users can click
+
+Learning features:
+- Explain calls vs puts in simple language
+- Show break-even, max profit, and max loss clearly
+- Include inline labels for stock price, strike, premium, expiry, payoff, and risk
+- Add an “Explain this setup” action for beginners
+- Let users compare two strategies side by side
+
+Optional live mode:
+- Add an optional advanced mode for live LLM behavior only if it can be cleanly isolated
+- Keep mocked mode as the default and most polished experience
+- Make it visually obvious when the app is in simulated mode vs live mode
+
+State and persistence:
+- Save theme preference, current session, recent scenarios, notes, selected preset, mode choice, and lab state in localStorage
+- Undo and redo should work for major actions like changing presets, editing inputs, replaying scenarios, changing settings, and clearing the session
+- Reset to home screen should return the app to the initial landing state without removing built-in presets
+
+Accessibility:
+- Keyboard accessible
+- High contrast in both themes
+- Visible focus states
+- Large tap targets on mobile
+
+Tone:
+Use concise, beginner-friendly language.
+Make the app feel educational, practical, and calm.
+
+Build this as a polished single-page web app with clean information architecture and production-quality responsiveness.
