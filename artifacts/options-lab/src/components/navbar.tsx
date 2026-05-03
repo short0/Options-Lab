@@ -1,4 +1,4 @@
-import { useTheme } from "next-themes";
+import { useTheme } from "@/components/theme-provider";
 import { useLocation } from "wouter";
 import { Sun, Moon, Undo2, Redo2, FlaskConical, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,10 +13,8 @@ interface NavbarProps {
 }
 
 export function Navbar({ canUndo, canRedo, onUndo, onRedo, showLabControls }: NavbarProps) {
-  const { theme, setTheme } = useTheme();
+  const { theme, toggleTheme } = useTheme();
   const [, setLocation] = useLocation();
-
-  const toggleTheme = () => setTheme(theme === "dark" ? "light" : "dark");
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-sm">
